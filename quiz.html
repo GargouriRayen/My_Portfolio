@@ -1,0 +1,213 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Quiz HTML · CSS · JS — Mohamed Rayen Gargouri</title>
+  <meta name="description" content="Un quiz simple sur les bases de HTML, CSS et JavaScript." />
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Manrope:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="style.css" />
+</head>
+<body>
+  <header>
+    <nav class="wrap">
+      <a class="logo" href="index.html#accueil">Rayen<span>.</span></a>
+      <button class="menu-btn" type="button" aria-label="Ouvrir le menu" aria-expanded="false">Menu</button>
+      <div class="nav-links">
+        <a href="index.html#apropos">À propos</a>
+        <a href="index.html#competences">Compétences</a>
+        <a href="index.html#experiences">Expériences</a>
+        <a href="index.html#projets">Projets</a>
+        <a href="index.html#formation">Formation</a>
+        <a href="index.html#contact">Contact</a>
+        <a href="quiz.html" class="active">Quiz</a>
+      </div>
+    </nav>
+  </header>
+
+  <main>
+    <section id="quiz" class="wrap">
+      <div class="section-title">
+        <div>
+          <p class="kicker">Test rapide</p>
+          <h2>Quiz HTML, CSS &amp; JS</h2>
+        </div>
+      </div>
+
+      <p class="lead quiz-intro">
+        5 questions de base sur HTML, CSS et JavaScript. Clique sur une réponse :
+        la correction s'affiche tout de suite.
+      </p>
+
+      <div class="card quiz-box">
+        <div id="partie-question">
+          <p class="quiz-progress" id="progression"></p>
+          <h3 id="question"></h3>
+          <div class="quiz-options">
+            <button class="option" id="a" type="button" onclick="verifier('a')"></button>
+            <button class="option" id="b" type="button" onclick="verifier('b')"></button>
+            <button class="option" id="c" type="button" onclick="verifier('c')"></button>
+          </div>
+          <p class="quiz-feedback" id="feedback" aria-live="polite"></p>
+          <button class="btn btn-primary" id="suivant" type="button" onclick="questionSuivante()" hidden>Question suivante</button>
+        </div>
+
+        <div id="partie-resultat" hidden>
+          <p class="quiz-score" id="score"></p>
+          <p id="message"></p>
+          <div class="actions">
+            <button class="btn btn-primary" type="button" onclick="recommencer()">Recommencer</button>
+            <a class="btn btn-ghost" href="index.html#accueil">Retour au portfolio</a>
+          </div>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <footer id="contact">
+    <div class="wrap">
+      <p class="kicker">Contact</p>
+      <h2>Travaillons ensemble</h2>
+      <p>Ouvert aux projets, stages et opportunités autour de la data, de l’IA et du développement.</p>
+      <div class="contact-row">
+        <a href="mailto:gargourirayen@gmail.com">gargourirayen@gmail.com</a>
+        <a href="tel:+21628434335">+216 28 434 335</a>
+        <a href="CV%20Rayen.pdf" download>CV PDF</a>
+      </div>
+      <p class="copyright">© 2026 Mohamed Rayen Gargouri · Sfax, Tunisie</p>
+    </div>
+  </footer>
+
+  <script>
+    // Menu et bordure de l'en-tête (comme sur la page principale)
+    const header = document.querySelector("header");
+    const btn = document.querySelector(".menu-btn");
+    const links = document.querySelector(".nav-links");
+    window.addEventListener("scroll", () => header.classList.toggle("scrolled", window.scrollY > 8));
+    btn.addEventListener("click", () => {
+      const open = links.classList.toggle("open");
+      btn.setAttribute("aria-expanded", open ? "true" : "false");
+    });
+    links.querySelectorAll("a").forEach((a) => a.addEventListener("click", () => {
+      links.classList.remove("open");
+      btn.setAttribute("aria-expanded", "false");
+    }));
+
+    // Les 5 questions : a, b, c sont les réponses, "bon" indique la bonne lettre
+    const questions = [
+      {
+        texte: "Quelle balise HTML sert à créer un lien ?",
+        a: "<p>",
+        b: "<a>",
+        c: "<img>",
+        bon: "b"
+      },
+      {
+        texte: "En CSS, quelle propriété change la couleur du texte ?",
+        a: "color",
+        b: "background-color",
+        c: "font-size",
+        bon: "a"
+      },
+      {
+        texte: "En CSS, comment sélectionner l'élément qui a id=\"titre\" ?",
+        a: ".titre",
+        b: "#titre",
+        c: "titre",
+        bon: "b"
+      },
+      {
+        texte: "En JavaScript, quel mot-clé déclare une variable qui ne change pas ?",
+        a: "let",
+        b: "const",
+        c: "var",
+        bon: "b"
+      },
+      {
+        texte: "Quelle instruction affiche un message dans la console ?",
+        a: "alert()",
+        b: "document.write()",
+        c: "console.log()",
+        bon: "c"
+      }
+    ];
+
+    const boutons = [
+      document.getElementById("a"),
+      document.getElementById("b"),
+      document.getElementById("c")
+    ];
+
+    let numero = 0;
+    let score = 0;
+
+    // Met à jour l'écran avec la question numero
+    function afficherQuestion() {
+      const q = questions[numero];
+      document.getElementById("progression").textContent = "Question " + (numero + 1) + " / " + questions.length;
+      document.getElementById("question").textContent = q.texte;
+      boutons[0].textContent = q.a;
+      boutons[1].textContent = q.b;
+      boutons[2].textContent = q.c;
+
+      for (let i = 0; i < 3; i++) {
+        boutons[i].className = "option";
+        boutons[i].disabled = false;
+      }
+
+      document.getElementById("feedback").textContent = "";
+      document.getElementById("suivant").hidden = true;
+    }
+
+    // Appelée au clic sur un bouton : verifie la lettre choisie
+    function verifier(lettre) {
+      const q = questions[numero];
+      const choix = document.getElementById(lettre);
+
+      if (lettre === q.bon) {
+        score = score + 1;
+        document.getElementById("feedback").textContent = "Bonne réponse !";
+      } else {
+        choix.classList.add("wrong");
+        document.getElementById("feedback").textContent = "La bonne réponse était : " + q[q.bon];
+      }
+
+      document.getElementById(q.bon).classList.add("correct");
+      for (let i = 0; i < 3; i++) {
+        boutons[i].disabled = true;
+      }
+      document.getElementById("suivant").hidden = false;
+    }
+
+    // Passe à la question suivante, ou affiche le score à la fin
+    function questionSuivante() {
+      numero = numero + 1;
+      if (numero < questions.length) {
+        afficherQuestion();
+      } else {
+        document.getElementById("partie-question").hidden = true;
+        document.getElementById("partie-resultat").hidden = false;
+        document.getElementById("score").textContent = score + " / " + questions.length;
+        if (score === questions.length) {
+          document.getElementById("message").textContent = "Parfait, tu maîtrises les bases !";
+        } else {
+          document.getElementById("message").textContent = "Pas mal ! Tu peux recommencer pour faire mieux.";
+        }
+      }
+    }
+
+    // Remet le compteur et le score à zéro
+    function recommencer() {
+      numero = 0;
+      score = 0;
+      document.getElementById("partie-resultat").hidden = true;
+      document.getElementById("partie-question").hidden = false;
+      afficherQuestion();
+    }
+
+    afficherQuestion();
+  </script>
+</body>
+</html>
